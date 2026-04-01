@@ -1,0 +1,175 @@
+Admin/al
+@extends('layouts.main')
+@section('title', isset($alat) ? 'Edit Alat' : 'Tambah Alat')
+
+@section('content')
+<div class="row mt-4 justify-content-center">
+  <div class="col-md-10 col-lg-8">
+    <div class="card shadow-none border">
+      <div class="card-body">
+        <h5 class="card-title fw-semibold mb-4">
+          <i class="ti ti-tools me-2"></i>
+          {{ isset($alat) ? 'Edit Alat' : 'Tambah Alat' }}
+        </h5>
+
+        <form method="POST"
+              action="{{ isset($alat)
+                ? route('admin.alat.update', $alat->id)
+                : route('admin.alat.store') }}">
+          @csrf
+          @if(isset($alat)) @method('PUT') @endif
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Nama Alat <span class="text-danger">*</span></label>
+              <input type="text" name="nama_alat"
+                     class="form-control @error('nama_alat') is-invalid @enderror"
+                     value="{{ old('nama_alat', $alat->nama_alat ?? '') }}"
+                     placeholder="Laptop Acer" required>
+              @error('nama_alat')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Kode Alat <span class="text-danger">*</span></label>
+              <input type="text" name="kode_alat"
+                     class="form-control @error('kode_alat') is-invalid @enderror"
+                     value="{{ old('kode_alat', $alat->kode_alat ?? '') }}"
+                     placeholder="ELK-001" required>
+              @error('kode_alat')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
+              <select name="kategori_id"
+                      class="form-select @error('kategori_id') is-invalid @enderror" required>
+                <option value="">-- Pilih Kategori --</option>
+                @foreach($kategori as $k)
+                  <option value="{{ $k->id }}"
+                    {{ old('kategori_id', $alat->kategori_id ?? '') == $k->id ? 'selected' : '' }}>
+                    {{ $k->nama_kategori }}
+                  </option>
+                @endforeach
+              </select>
+              @error('kategori_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Kondisi <span class="text-danger">*</span></label>
+              <select name="kondisi"
+                      class="form-select @error('kondisi') is-invalid @enderror" required>
+                <option value="baik"         {{ old('kondisi', $alat->kondisi ?? '') === 'baik' ? 'selected' : '' }}>Baik</option>
+                <option value="rusak_ringan"  {{ old('kondisi', $alat->kondisi ?? '') === 'rusak_ringan' ? 'selected' : '' }}>Rusak Ringan</option>
+                <option value="rusak_berat"   {{ old('kondisi', $alat->kondisi ?? '') === 'rusak_berat' ? 'selected' : '' }}>Rusak Berat</option>
+              </select>
+              @error('kondisi')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Stok Total <span class="text-danger">*</span></label>
+              <input type="number" name="stok_total" min="1"
+                     class="form-control @error('stok_total') is-invalid @enderror"
+                     value="{{ old('stok_total', $alat->stok_total ?? '') }}" required>
+              @error('stok_total')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-12 mb-3">
+              <label class="form-label fw-semibold">Deskripsi</label>
+              <textarea name="deskripsi" rows="3"
+                        class="form-control"
+                        placeholder="Deskripsi alat (opsional)">{{ old('deskripsi', $alat->deskripsi ?? '') }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="ti ti-device-floppy me-1"></i>
+              {{ isset($alat) ? 'Simpan Perubahan' : 'Tambah Alat' }}
+            </button>
+            <a href="{{ route('admin.alat.index') }}" class="btn btn-outline-secondary">
+              <i class="ti ti-arrow-left me-1"></i> Batal
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@extends('layouts.main')
+@section('title', 'Data Alat')
+
+@section('content')
+<div class="row mt-4">
+  <div class="col-12 d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-semibold mb-0"><i class="ti ti-tools me-2"></i>Data Alat</h4>
+    <a href="{{ route('admin.alat.create') }}" class="btn btn-primary">
+      <i class="ti ti-plus me-1"></i> Tambah Alat
+    </a>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-none border">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Kode</th>
+                <th>Nama Alat</th>
+                <th>Kategori</th>
+                <th>Stok Total</th>
+                <th>Tersedia</th>
+                <th>Kondisi</th>
+                <th width="120">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($data as $item)
+              <tr>
+                <td>{{ $loop->iteration }}</td>
+                <td><code>{{ $item->kode_alat }}</code></td>
+                <td class="fw-semibold">{{ $item->nama_alat }}</td>
+                <td>{{ $item->kategori->nama_kategori }}</td>
+                <td>{{ $item->stok_total }}</td>
+                <td>
+                  <span class="badge bg-{{ $item->stok_tersedia > 0 ? 'success' : 'danger' }}">
+                    {{ $item->stok_tersedia }}
+                  </span>
+                </td>
+                <td>
+                  @php
+                    $k = ['baik' => 'success', 'rusak_ringan' => 'warning', 'rusak_berat' => 'danger'][$item->kondisi] ?? 'secondary';
+                  @endphp
+                  <span class="badge bg-{{ $k }}">{{ str_replace('_', ' ', ucfirst($item->kondisi)) }}</span>
+                </td>
+                <td>
+                  <a href="{{ route('admin.alat.edit', $item->id) }}"
+                     class="btn btn-sm btn-outline-warning me-1">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  <form action="{{ route('admin.alat.destroy', $item->id) }}" method="POST"
+                        class="d-inline" onsubmit="return confirm('Hapus alat ini?')">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-sm btn-outline-danger">
+                      <i class="ti ti-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                  <i class="ti ti-inbox fs-4 d-block mb-2"></i> Belum ada data alat.
+                </td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3">{{ $data->links() }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
