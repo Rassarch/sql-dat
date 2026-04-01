@@ -1,0 +1,217 @@
+petugas/
+@extends('layouts.main')
+@section('title', 'Dashboard Petugas')
+
+@section('content')
+<div class="row mt-4">
+  <div class="col-12 mb-4">
+    <h4 class="fw-semibold">
+      <i class="ti ti-layout-dashboard me-2"></i>Dashboard Petugas
+    </h4>
+  </div>
+</div>
+
+{{-- Stat Cards --}}
+<div class="row">
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-warning bg-opacity-10 rounded">
+          <i class="ti ti-clock fs-4 text-warning"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Menunggu Persetujuan</p>
+          <h5 class="fw-semibold mb-0">{{ $menunggu ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-info bg-opacity-10 rounded">
+          <i class="ti ti-clipboard-check fs-4 text-info"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Sedang Dipinjam</p>
+          <h5 class="fw-semibold mb-0">{{ $dipinjam ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-danger bg-opacity-10 rounded">
+          <i class="ti ti-alert-circle fs-4 text-danger"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Terlambat</p>
+          <h5 class="fw-semibold mb-0">{{ $terlambat ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- Peminjaman menunggu persetujuan --}}
+<div class="row mt-3">
+  <div class="col-12">
+    <div class="card shadow-none border">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="card-title fw-semibold mb-0">Perlu Disetujui</h5>
+          <a href="{{ route('petugas.peminjaman.index') }}" class="btn btn-sm btn-outline-primary">
+            Lihat Semua
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Kode</th><th>Peminjam</th><th>Tgl Pinjam</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($antrian ?? [] as $p)
+              <tr>
+                <td><code>{{ $p->kode_pinjam }}</code></td>
+                <td>{{ $p->peminjam->name }}</td>
+                <td>{{ \Carbon\Carbon::parse($p->tgl_pinjam)->format('d/m/Y') }}</td>
+                <td>
+                  <form action="{{ route('petugas.peminjaman.setujui', $p->id) }}"
+                        method="POST" class="d-inline">
+                    @csrf
+                    <button class="btn btn-sm btn-success">
+                      <i class="ti ti-check me-1"></i> Setujui
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="4" class="text-center text-muted">
+                  Tidak ada peminjaman yang menunggu.
+                </td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+
+{{-- ============================================================
+   PATH: resources/views/petugas/pengembalian.blade.php
+   ============================================================ --}}
+
+@extends('layouts.app')
+@section('title', 'Proses Pengembalian')
+
+@section('content')
+<div class="row mt-4">
+  <div class="col-12 mb-3">
+    <h4 class="fw-semibold mb-0"><i class="ti ti-arrow-back-up me-2"></i>Proses Pengembalian</h4>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-none border">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Kode Pinjam</th>
+                <th>Peminjam</th>
+                <th>Tgl Pinjam</th>
+                <th>Rencana Kembali</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($data as $item)
+              <tr>
+                <td><code>{{ $item->kode_pinjam }}</code></td>
+                <td>{{ $item->peminjam->name }}</td>
+                <td>{{ \Carbon\Carbon::parse($item->tgl_pinjam)->format('d/m/Y') }}</td>
+                <td>
+                  {{ \Carbon\Carbon::parse($item->tgl_kembali_rencana)->format('d/m/Y') }}
+                  @if(\Carbon\Carbon::parse($item->tgl_kembali_rencana)->isPast())
+                    <span class="badge bg-danger ms-1">Terlambat</span>
+                  @endif
+                </td>
+                <td><span class="badge bg-info">{{ ucfirst($item->status) }}</span></td>
+                <td>
+                  <button class="btn btn-sm btn-success" data-bs-toggle="modal"
+                          data-bs-target="#modalKembali{{ $item->id }}">
+                    <i class="ti ti-arrow-back-up me-1"></i> Proses
+                  </button>
+                </td>
+              </tr>
+
+              {{-- Modal Proses Pengembalian --}}
+              <div class="modal fade" id="modalKembali{{ $item->id }}" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Proses Pengembalian — {{ $item->kode_pinjam }}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ route('petugas.pengembalian.proses', $item->id) }}">
+                      @csrf
+                      <div class="modal-body">
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Tanggal Kembali Aktual</label>
+                          <input type="date" name="tgl_kembali" class="form-control"
+                                 value="{{ date('Y-m-d') }}" required>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Denda per Hari (Rp)</label>
+                          <input type="number" name="denda_per_hari" class="form-control"
+                                 value="5000" min="0" required>
+                          <div class="form-text">Rencana kembali: {{ \Carbon\Carbon::parse($item->tgl_kembali_rencana)->format('d/m/Y') }}</div>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Alat yang Dipinjam</label>
+                          <ul class="list-group list-group-flush">
+                            @foreach($item->detail as $d)
+                              <li class="list-group-item d-flex justify-content-between px-0">
+                                <span>{{ $d->alat->nama_alat }}</span>
+                                <span class="badge bg-primary">{{ $d->jumlah }} unit</span>
+                              </li>
+                            @endforeach
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success">
+                          <i class="ti ti-check me-1"></i> Konfirmasi Kembali
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              {{-- End Modal --}}
+
+              @empty
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  Tidak ada peminjaman yang perlu dikembalikan.
+                </td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3">{{ $data->links() }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection

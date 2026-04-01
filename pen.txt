@@ -1,0 +1,359 @@
+Peminjam/
+
+@extends('layouts.app')
+@section('title', 'Dashboard')
+
+@section('content')
+<div class="row mt-4">
+  <div class="col-12 mb-4">
+    <h4 class="fw-semibold">
+      <i class="ti ti-layout-dashboard me-2"></i>
+      Halo, {{ auth()->user()->name }}!
+    </h4>
+    <p class="text-muted mb-0">Selamat datang di Aplikasi Peminjaman Alat.</p>
+  </div>
+</div>
+
+{{-- Stat Cards --}}
+<div class="row">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-warning bg-opacity-10 rounded">
+          <i class="ti ti-clock fs-4 text-warning"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Menunggu</p>
+          <h5 class="fw-semibold mb-0">{{ $menunggu ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-primary bg-opacity-10 rounded">
+          <i class="ti ti-clipboard-check fs-4 text-primary"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Sedang Pinjam</p>
+          <h5 class="fw-semibold mb-0">{{ $dipinjam ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-success bg-opacity-10 rounded">
+          <i class="ti ti-check fs-4 text-success"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Sudah Kembali</p>
+          <h5 class="fw-semibold mb-0">{{ $dikembalikan ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-none border">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="p-2 bg-info bg-opacity-10 rounded">
+          <i class="ti ti-tools fs-4 text-info"></i>
+        </div>
+        <div>
+          <p class="mb-0 text-muted fs-3">Alat Tersedia</p>
+          <h5 class="fw-semibold mb-0">{{ $alatTersedia ?? 0 }}</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- Quick Action --}}
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="card shadow-none border h-100">
+      <div class="card-body text-center py-4">
+        <i class="ti ti-plus fs-1 text-primary mb-3 d-block"></i>
+        <h5 class="fw-semibold">Ajukan Peminjaman</h5>
+        <p class="text-muted small">Pilih alat dan tentukan tanggal kembali</p>
+        <a href="{{ route('peminjam.pinjam.create') }}" class="btn btn-primary">
+          <i class="ti ti-send me-1"></i> Ajukan Sekarang
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-none border h-100">
+      <div class="card-body text-center py-4">
+        <i class="ti ti-history fs-1 text-secondary mb-3 d-block"></i>
+        <h5 class="fw-semibold">Riwayat Peminjaman</h5>
+        <p class="text-muted small">Lihat status dan histori peminjaman kamu</p>
+        <a href="{{ route('peminjam.riwayat') }}" class="btn btn-outline-secondary">
+          <i class="ti ti-list me-1"></i> Lihat Riwayat
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@extends('layouts.app')
+@section('title', 'Daftar Alat Tersedia')
+
+@section('content')
+<div class="row mt-4">
+  <div class="col-12 d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-semibold mb-0"><i class="ti ti-tools me-2"></i>Daftar Alat Tersedia</h4>
+    <a href="{{ route('peminjam.pinjam.create') }}" class="btn btn-primary">
+      <i class="ti ti-plus me-1"></i> Ajukan Pinjam
+    </a>
+  </div>
+
+  {{-- Grid Alat --}}
+  <div class="col-12">
+    <div class="row">
+      @forelse($data as $alat)
+      <div class="col-sm-6 col-lg-4 col-xl-3 mb-3">
+        <div class="card shadow-none border h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="badge bg-light text-dark border">{{ $alat->kode_alat }}</span>
+              <span class="badge bg-{{ $alat->stok_tersedia > 3 ? 'success' : 'warning' }}">
+                Stok: {{ $alat->stok_tersedia }}
+              </span>
+            </div>
+            <h6 class="fw-semibold mb-1">{{ $alat->nama_alat }}</h6>
+            <p class="text-muted small mb-2">{{ $alat->kategori->nama_kategori }}</p>
+            @if($alat->deskripsi)
+              <p class="text-muted small mb-3">{{ Str::limit($alat->deskripsi, 60) }}</p>
+            @endif
+            <a href="{{ route('peminjam.pinjam.create') }}?alat_id={{ $alat->id }}"
+               class="btn btn-sm btn-outline-primary w-100">
+              <i class="ti ti-send me-1"></i> Pinjam
+            </a>
+          </div>
+        </div>
+      </div>
+      @empty
+      <div class="col-12">
+        <div class="card shadow-none border">
+          <div class="card-body text-center text-muted py-5">
+            <i class="ti ti-inbox fs-1 d-block mb-3"></i>
+            Tidak ada alat yang tersedia saat ini.
+          </div>
+        </div>
+      </div>
+      @endforelse
+    </div>
+    <div class="mt-3">{{ $data->links() }}</div>
+  </div>
+</div>
+@endsection
+
+@extends('layouts.app')
+@section('title', 'Ajukan Peminjaman')
+
+@section('content')
+<div class="row mt-4 justify-content-center">
+  <div class="col-lg-9">
+    <div class="card shadow-none border">
+      <div class="card-body">
+        <h5 class="card-title fw-semibold mb-4">
+          <i class="ti ti-plus me-2"></i>Ajukan Peminjaman Alat
+        </h5>
+
+        <form method="POST" action="{{ route('peminjam.pinjam.store') }}" id="formPinjam">
+          @csrf
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Tanggal Rencana Kembali <span class="text-danger">*</span></label>
+            <input type="date" name="tgl_kembali_rencana"
+                   class="form-control @error('tgl_kembali_rencana') is-invalid @enderror"
+                   value="{{ old('tgl_kembali_rencana') }}"
+                   min="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
+            @error('tgl_kembali_rencana')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Catatan</label>
+            <textarea name="catatan" rows="2" class="form-control"
+                      placeholder="Keperluan peminjaman (opsional)">{{ old('catatan') }}</textarea>
+          </div>
+
+          {{-- Daftar Alat Dinamis --}}
+          <h6 class="fw-semibold mb-3">Pilih Alat yang Dipinjam <span class="text-danger">*</span></h6>
+          <div id="alat-list">
+            <div class="row alat-row mb-3 align-items-end border rounded p-2 mx-0">
+              <div class="col-md-7 mb-2 mb-md-0">
+                <label class="form-label">Alat</label>
+                <select name="alat_id[]" class="form-select" required>
+                  <option value="">-- Pilih Alat --</option>
+                  @foreach($alat as $a)
+                    <option value="{{ $a->id }}">
+                      {{ $a->nama_alat }} (Tersedia: {{ $a->stok_tersedia }})
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <label class="form-label">Jumlah</label>
+                <input type="number" name="jumlah[]" class="form-control" min="1" value="1" required>
+              </div>
+              <div class="col-md-2">
+                <button type="button" class="btn btn-outline-danger btn-hapus-alat w-100" disabled>
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-tambah-alat" class="btn btn-outline-primary mb-4">
+            <i class="ti ti-plus me-1"></i> Tambah Alat Lain
+          </button>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="ti ti-send me-1"></i> Ajukan Peminjaman
+            </button>
+            <a href="{{ route('peminjam.dashboard') }}" class="btn btn-outline-secondary">
+              <i class="ti ti-arrow-left me-1"></i> Batal
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+// Template baris alat baru
+const alatOptions = `@foreach($alat as $a)<option value="{{ $a->id }}">{{ $a->nama_alat }} (Tersedia: {{ $a->stok_tersedia }})</option>@endforeach`;
+
+document.getElementById('btn-tambah-alat').addEventListener('click', function () {
+  const list = document.getElementById('alat-list');
+  const row  = document.createElement('div');
+  row.className = 'row alat-row mb-3 align-items-end border rounded p-2 mx-0';
+  row.innerHTML = `
+    <div class="col-md-7 mb-2 mb-md-0">
+      <label class="form-label">Alat</label>
+      <select name="alat_id[]" class="form-select" required>
+        <option value="">-- Pilih Alat --</option>
+        ${alatOptions}
+      </select>
+    </div>
+    <div class="col-md-3 mb-2 mb-md-0">
+      <label class="form-label">Jumlah</label>
+      <input type="number" name="jumlah[]" class="form-control" min="1" value="1" required>
+    </div>
+    <div class="col-md-2">
+      <button type="button" class="btn btn-outline-danger btn-hapus-alat w-100">
+        <i class="ti ti-trash"></i>
+      </button>
+    </div>`;
+  list.appendChild(row);
+  updateHapusButtons();
+});
+
+document.getElementById('alat-list').addEventListener('click', function (e) {
+  if (e.target.closest('.btn-hapus-alat')) {
+    e.target.closest('.alat-row').remove();
+    updateHapusButtons();
+  }
+});
+
+function updateHapusButtons() {
+  const rows = document.querySelectorAll('.alat-row');
+  rows.forEach((row, i) => {
+    const btn = row.querySelector('.btn-hapus-alat');
+    btn.disabled = rows.length === 1;
+  });
+}
+</script>
+@endpush
+
+@extends('layouts.app')
+@section('title', 'Riwayat Peminjaman')
+
+@section('content')
+<div class="row mt-4">
+  <div class="col-12 mb-3">
+    <h4 class="fw-semibold"><i class="ti ti-history me-2"></i>Riwayat Peminjaman Saya</h4>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-none border">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Kode</th>
+                <th>Alat</th>
+                <th>Tgl Pinjam</th>
+                <th>Rencana Kembali</th>
+                <th>Status</th>
+                <th>Denda</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($data as $item)
+              <tr>
+                <td><code>{{ $item->kode_pinjam }}</code></td>
+                <td>
+                  @foreach($item->detail as $d)
+                    <span class="badge bg-light text-dark border me-1">
+                      {{ $d->alat->nama_alat }} ({{ $d->jumlah }})
+                    </span>
+                  @endforeach
+                </td>
+                <td>{{ \Carbon\Carbon::parse($item->tgl_pinjam)->format('d/m/Y') }}</td>
+                <td>{{ \Carbon\Carbon::parse($item->tgl_kembali_rencana)->format('d/m/Y') }}</td>
+                <td>
+                  @php
+                    $badge = [
+                      'menunggu'     => 'warning',
+                      'disetujui'    => 'info',
+                      'dipinjam'     => 'primary',
+                      'dikembalikan' => 'success',
+                      'ditolak'      => 'danger',
+                      'terlambat'    => 'danger',
+                    ][$item->status] ?? 'secondary';
+                  @endphp
+                  <span class="badge bg-{{ $badge }}">{{ ucfirst($item->status) }}</span>
+                </td>
+                <td>
+                  @if($item->pengembalian && $item->pengembalian->total_denda > 0)
+                    <span class="text-danger fw-semibold">
+                      Rp {{ number_format($item->pengembalian->total_denda, 0, ',', '.') }}
+                    </span>
+                    <span class="badge bg-{{ $item->pengembalian->status_denda === 'lunas' ? 'success' : 'warning' }} ms-1">
+                      {{ ucfirst($item->pengembalian->status_denda) }}
+                    </span>
+                  @else
+                    <span class="text-muted">—</span>
+                  @endif
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  <i class="ti ti-inbox fs-4 d-block mb-2"></i>
+                  Belum ada riwayat peminjaman.
+                  <a href="{{ route('peminjam.pinjam.create') }}" class="d-block mt-2">Ajukan peminjaman sekarang</a>
+                </td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3">{{ $data->links() }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
