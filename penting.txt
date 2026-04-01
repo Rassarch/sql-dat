@@ -1,0 +1,1 @@
+Langsung buka file Model yang baru terbuat, tambahkan protected $table = 'nama_tabel_singular'; dan protected $guarded = ['id'];
